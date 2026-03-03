@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+      <title>Sửa danh mục</title>
+</head>
+
+<body>
+      <div layout:fragment="content">
+            <div class="row justify-content-center">
+                  <div class="col-md-8 col-lg-6">
+                        <div class="card shadow-sm border-0 mt-4">
+                              <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                    <h2 class="h4 mb-0">Chỉnh sửa danh mục</h2>
+                              </div>
+                              <div class="card-body p-4">
+                                    <form th:action="@{/categories/edit/{id}(id=${category.id})}"
+                                          th:object="${category}" method="post">
+                                          <div class="mb-3">
+                                                <label for="name" class="form-label text-muted fw-semibold">Tên danh
+                                                      mục</label>
+                                                <input type="text" th:field="*{name}" class="form-control" id="name" />
+                                                <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"
+                                                      class="text-danger small mt-1"></div>
+                                          </div>
+
+                                          <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                                <a href="/products"
+                                                      class="btn btn-light text-secondary me-md-2 px-4">Hủy bỏ</a>
+                                                <button type="submit" class="btn btn-success px-4">Cập nhật danh
+                                                      mục</button>
+                                          </div>
+                                    </form>
+                              </div>
+                        </div>
+                  </div>
+            </div>
+      </div>
+</body>
+
+</html>
