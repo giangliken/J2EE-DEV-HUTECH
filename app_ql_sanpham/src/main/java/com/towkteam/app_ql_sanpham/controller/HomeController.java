@@ -12,4 +12,9 @@ public class HomeController {
         model.addAttribute("currentPage", "home");
         return "index";
     }
+
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
 }

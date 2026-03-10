@@ -10,7 +10,7 @@
       <div layout:fragment="content">
             <div class="page-header d-flex justify-content-between align-items-center">
                   <h1><i class="bi bi-tags me-2"></i>Danh sách danh mục</h1>
-                  <a href="/categories/add" class="btn btn-success">
+                  <a sec:authorize="hasRole('ADMIN')" href="/categories/add" class="btn btn-success">
                         <i class="bi bi-plus-lg me-1"></i> Thêm danh mục
                   </a>
             </div>
@@ -34,14 +34,14 @@
                                     <tr>
                                           <th>Mã danh mục</th>
                                           <th>Tên danh mục</th>
-                                          <th class="text-center">Hành động</th>
+                                          <th sec:authorize="hasRole('ADMIN')" class="text-center">Hành động</th>
                                     </tr>
                               </thead>
                               <tbody>
                                     <tr th:each="cat : ${categories}">
                                           <td th:text="${cat.id}"></td>
                                           <td th:text="${cat.name}"></td>
-                                          <td class="text-center">
+                                          <td sec:authorize="hasRole('ADMIN')" class="text-center">
                                                 <a th:href="@{/categories/edit/{id}(id=${cat.id})}"
                                                       class="btn btn-sm btn-outline-primary me-1">
                                                       <i class="bi bi-pencil"></i> Sửa
@@ -54,7 +54,7 @@
                                           </td>
                                     </tr>
                                     <tr th:if="${#lists.isEmpty(categories)}">
-                                          <td colspan="3" class="text-center py-4 text-muted">
+                                          <td colspan="100%" class="text-center py-4 text-muted">
                                                 <i class="bi bi-inbox" style="font-size: 2rem;"></i>
                                                 <p class="mb-0 mt-2">Không có danh mục nào.</p>
                                           </td>
