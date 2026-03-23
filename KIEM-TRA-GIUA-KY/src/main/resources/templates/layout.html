@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+    <th:block th:replace="~{fragments/head :: head}"></th:block>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <!-- Header & Navbar -->
+    <th:block th:replace="~{fragments/header :: header}"></th:block>
+
+    <!-- Main content -->
+    <main class="flex-grow-1" layout:fragment="content">
+        <!-- Content will be injected here -->
+    </main>
+
+    <!-- Footer -->
+    <th:block th:replace="~{fragments/footer :: footer}"></th:block>
+
+    <!-- Scripts -->
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+    <th:block layout:fragment="scripts"></th:block>
+</body>
+
+</html>

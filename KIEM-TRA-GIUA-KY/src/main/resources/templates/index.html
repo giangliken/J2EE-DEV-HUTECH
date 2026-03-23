@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+    <title th:text="${title}">Trang chủ</title>
+</head>
+
+<body>
+    <main layout:fragment="content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <div class="hero-content text-center">
+                    <h1 class="hero-title">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        Đăng Ký Học Phần
+                    </h1>
+                    <p class="hero-subtitle">Khám phá và đăng ký các học phần phù hợp với bạn</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alerts -->
+        <section class="container mt-4">
+            <div class="alert alert-success alert-dismissible fade show" th:if="${success}">
+                <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div class="alert alert-danger alert-dismissible fade show" th:if="${error}">
+                <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </section>
+
+        <!-- Course List Section -->
+        <section class="container py-4">
+            <div class="section-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h2 class="section-title mb-0">
+                        <i class="bi bi-book-half me-2"></i>Danh sách học phần
+                    </h2>
+                </div>
+                <div th:if="${keyword != null && !keyword.isEmpty()}">
+                    <span class="category-badge">
+                        <i class="bi bi-search me-1"></i>Kết quả cho: "<span th:text="${keyword}"></span>"
+                    </span>
+                    <a th:href="@{/}" class="ms-2 auth-link small">
+                        <i class="bi bi-x-circle me-1"></i>Xóa bộ lọc
+                    </a>
+                </div>
+            </div>
+
+            <!-- Course Cards Grid -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                <div class="col" th:each="course : ${courses}">
+                    <div class="course-card h-100 d-flex flex-column">
+                        <div class="course-image-wrapper border-bottom border-light"
+                            style="height: 200px; width: 100%;">
+                            <img th:src="${course.image}" th:alt="${course.name}" class="course-image"
+                                style="width: 100%; height: 100%; object-fit: cover;"
+                                onerror="this.src='https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=300&fit=crop'">
+                        </div>
+                        <div class="course-body d-flex flex-column flex-grow-1 p-4">
+                            <div class="mb-3">
+                                <span class="category-badge mb-2 d-inline-block" th:if="${course.category != null}"
+                                    th:text="${course.category.name}">Danh mục</span>
+                                <h3 class="course-name h5 mb-2 fw-bold" th:text="${course.name}">Tên học phần</h3>
+                            </div>
+                            <div class="course-info mb-4 flex-grow-1 text-muted small align-items-center">
+                                <div class="info-item">
+                                    <i class="bi bi-person-workspace text-primary"></i>
+                                    <span class="ms-1">Giảng viên: </span>
+                                    <strong th:text="${course.lecturer}" class="text-dark">Tên GV</strong>
+                                </div>
+                                <div class="info-item">
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    <span class="ms-1 fw-bold text-dark" th:text="${course.credits} + ' tín chỉ'">3 tín
+                                        chỉ</span>
+                                </div>
+                            </div>
+                            <div class="mt-auto pt-3 border-top">
+                                <!-- User is logged in as STUDENT -->
+                                <th:block sec:authorize="hasRole('STUDENT')">
+                                    <!-- Enroll Button Logic -->
+                                    <button
+                                        th:if="${enrolledCourseIds != null and #lists.contains(enrolledCourseIds, course.id)}"
+                                        class="btn btn-secondary w-100" disabled
+                                        style="opacity: 0.8; background: #e2e8f0; color: #64748b; border: none;">
+                                        <i class="bi bi-check-circle-fill me-1 text-success"></i>Đã đăng ký
+                                    </button>
+                                    <form
+                                        th:unless="${enrolledCourseIds != null and #lists.contains(enrolledCourseIds, course.id)}"
+                                        th:action="@{/enroll/{id}(id=${course.id})}" method="post" class="m-0 p-0">
+                                        <button type="submit" class="btn btn-primary-custom w-100">
+                                            <i class="bi bi-plus-circle me-1"></i>Đăng ký
+                                        </button>
+                                    </form>
+                                </th:block>
+
+                                <!-- User is not logged in -->
+                                <th:block sec:authorize="!isAuthenticated()">
+                                    <a th:href="@{/login(message='Bạn cần đăng nhập để đăng ký học phần.')}" class="btn btn-primary-custom w-100 d-block text-center">
+                                        <i class="bi bi-plus-circle me-1"></i>Đăng ký
+                                    </a>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state text-center py-5" th:if="${#lists.isEmpty(courses)}">
+                <i class="bi bi-journal-x" style="font-size: 4rem; color: var(--accent-color);"></i>
+                <h3 class="mt-3">Không tìm thấy học phần nào</h3>
+                <p class="text-muted" th:if="${keyword != null}">Không có kết quả cho từ khóa "<span
+                        th:text="${keyword}"></span>"</p>
+                <p class="text-muted" th:unless="${keyword != null}">Hệ thống chưa có dữ liệu học phần.</p>
+            </div>
+
+            <!-- Pagination -->
+            <nav aria-label="Course pagination" class="mt-5" th:if="${totalPages > 1}">
+                <ul class="pagination pagination-sm justify-content-center">
+                    <!-- Previous -->
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link" th:href="@{/(page=${currentPage - 1}, keyword=${keyword})}"
+                            aria-label="Previous">
+                            <i class="bi bi-chevron-left"></i> Trước
+                        </a>
+                    </li>
+
+                    <!-- Page Numbers -->
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link" th:href="@{/(page=${i}, keyword=${keyword})}" th:text="${i + 1}">1</a>
+                    </li>
+
+                    <!-- Next -->
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/(page=${currentPage + 1}, keyword=${keyword})}"
+                            aria-label="Next">
+                            Sau <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </section>
+    </main>
+</body>
+
+</html>
